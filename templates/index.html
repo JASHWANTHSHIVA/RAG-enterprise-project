@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise RAG Knowledge Base</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            background: #f5f5f5;
+            border: none;
+            font-size: 0.95em;
+        }
+
+        .tab:hover {
+            background: #e8e8e8;
+        }
+
+        .tab.active {
+            background: white;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-section {
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.2s;
+            background: #f8f9fa;
+        }
+
+        .upload-section:hover {
+            border-color: #3498db;
+            background: #f0f4f8;
+        }
+
+        .upload-section input[type="file"] {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .query-section {
+            margin-top: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn {
+            background: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .answer-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f9f9f9;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .answer-section.show {
+            display: block;
+        }
+
+        .answer-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .answer-text {
+            font-size: 1em;
+            line-height: 1.6;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding: 18px;
+            background: white;
+            border-radius: 6px;
+            border-left: 3px solid #3498db;
+        }
+
+        .citations {
+            margin-top: 20px;
+        }
+
+        .citation-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #95a5a6;
+        }
+
+        .citation-item h4 {
+            color: #34495e;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .citation-item p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .status-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .status-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .status-card h3 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .status-card p {
+            opacity: 0.9;
+        }
+
+        .file-list {
+            margin-top: 20px;
+        }
+
+        .file-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .scrape-section {
+            margin-top: 30px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Enterprise RAG Knowledge Base</h1>
+            <p>Upload documents, ask questions, and get AI-powered answers with citations</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="openTab(event, 'query')">📝 Ask Questions</button>
+            <button class="tab" onclick="openTab(event, 'upload')">📤 Upload Documents</button>
+            <button class="tab" onclick="openTab(event, 'scrape')">🌐 Scrape Website</button>
+            <button class="tab" onclick="openTab(event, 'status')">📊 Status</button>
+        </div>
+
+        <div class="content">
+            <!-- Query Tab -->
+            <div id="query" class="tab-content active">
+                <div class="query-section">
+                    <div class="input-group">
+                        <label for="question">Ask a question about your documents:</label>
+                        <textarea id="question" rows="4" placeholder="e.g., What is the annual leave policy?"></textarea>
+                    </div>
+                    <button class="btn" onclick="askQuestion()">Get Answer with Citations</button>
+                    <div id="loading" style="display: none;">
+                        <div class="spinner"></div>
+                        <p style="text-align: center; color: #667eea;">Generating answer...</p>
+                    </div>
+                </div>
+
+                <div id="answerSection" class="answer-section">
+                    <h3>💡 Answer:</h3>
+                    <div id="answerText" class="answer-text"></div>
+                    
+                    <div class="citations">
+                        <h3>📚 Citations:</h3>
+                        <div id="citationsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Tab -->
+            <div id="upload" class="tab-content">
+                <div id="uploadMessage" class="message"></div>
+                
+                <div class="upload-section">
+                    <h2>📄 Upload Documents</h2>
+                    <p style="margin: 20px 0; color: #666;">Upload PDF or TXT files to add them to the knowledge base</p>
+                    <input type="file" id="fileInput" accept=".pdf,.txt" onchange="uploadFile()">
+                    <label for="fileInput">
+                        <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                            Choose File
+                        </button>
+                    </label>
+                </div>
+
+                <div class="file-list">
+                    <h3>Uploaded Documents:</h3>
+                    <div id="uploadedFiles"></div>
+                </div>
+            </div>
+
+            <!-- Scrape Tab -->
+            <div id="scrape" class="tab-content">
+                <div id="scrapeMessage" class="message"></div>
+                
+                <div class="scrape-section">
+                    <h2>🌐 Scrape Website Content</h2>
+                    <p style="margin-bottom: 20px; color: #666;">Extract content from any website and add it to your knowledge base</p>
+                    
+                    <div class="input-group">
+                        <label for="url">Website URL:</label>
+                        <input type="url" id="url" placeholder="https://example.com/page">
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="saveToKB" checked>
+                        <label for="saveToKB">Save to Knowledge Base</label>
+                    </div>
+                    
+                    <button class="btn" onclick="scrapeWebsite()">Scrape Website</button>
+                    
+                    <div id="scrapeLoading" style="display: none;">
+                        <div class="spinner"></div>
+                        <p style="text-align: center; color: #667eea;">Scraping website...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Tab -->
+            <div id="status" class="tab-content">
+                <div class="status-section" id="statusCards">
+                    <!-- Status cards will be populated dynamically -->
+                </div>
+                <button class="btn" onclick="rebuildVectorStore()">🔄 Rebuild Vector Store</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let content of tabContents) {
+                content.classList.remove('active');
+            }
+
+            const tabs = document.getElementsByClassName('tab');
+            for (let tab of tabs) {
+                tab.classList.remove('active');
+            }
+
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+
+            if (tabName === 'status') {
+                loadStatus();
+            } else if (tabName === 'upload') {
+                loadUploadedFiles();
+            }
+        }
+
+        async function askQuestion() {
+            const question = document.getElementById('question').value.trim();
+            if (!question) {
+                alert('Please enter a question');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('answerSection').classList.remove('show');
+
+            try {
+                const response = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({question: question})
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('answerText').textContent = data.answer;
+                    
+                    const citationsList = document.getElementById('citationsList');
+                    citationsList.innerHTML = '';
+                    
+                    data.citations.forEach((citation, index) => {
+                        const citationDiv = document.createElement('div');
+                        citationDiv.className = 'citation-item';
+                        const pageInfo = citation.page ? `, Page ${citation.page}` : '';
+                        citationDiv.innerHTML = `
+                            <h4>[${index + 1}] ${citation.document}${pageInfo}</h4>
+                            <p>${citation.excerpt}...</p>
+                        `;
+                        citationsList.appendChild(citationDiv);
+                    });
+
+                    document.getElementById('answerSection').classList.add('show');
+                } else {
+                    alert('Error: ' + data.detail);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const messageDiv = document.getElementById('uploadMessage');
+            messageDiv.textContent = 'Uploading and processing...';
+            messageDiv.className = 'message show';
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    messageDiv.textContent = data.message;
+                    messageDiv.className = 'message success show';
+                    fileInput.value = '';
+                    loadUploadedFiles();
+                } else {
+                    messageDiv.textContent = 'Error: ' + data.detail;
+                    messageDiv.className = 'message error show';
+                }
+            } catch (error) {
+                messageDiv.textContent = 'Error: ' + error.message;
+                messageDiv.className = 'message error show';
+            }
+        }
+
+        async function scrapeWebsite() {
+            const url = document.getElementById('url').value.trim();
+            const saveToKB = document.getElementById('saveToKB').checked;
+            
+            if (!url) {
+                alert('Please enter a URL');
+                return;
+            }
+
+            document.getElementById('scrapeLoading').style.display = 'block';
+            const messageDiv = document.getElementById('scrapeMessage');
+            messageDiv.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/scrape', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({url: url, save_to_kb: saveToKB})
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    messageDiv.textContent = data.message;
+                    messageDiv.className = 'message success show';
+                    document.getElementById('url').value = '';
+                } else {
+                    messageDiv.textContent = 'Error: ' + data.detail;
+                    messageDiv.className = 'message error show';
+                }
+            } catch (error) {
+                messageDiv.textContent = 'Error: ' + error.message;
+                messageDiv.className = 'message error show';
+            } finally {
+                document.getElementById('scrapeLoading').style.display = 'none';
+            }
+        }
+
+        async function loadStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                const statusCards = document.getElementById('statusCards');
+                statusCards.innerHTML = `
+                    <div class="status-card">
+                        <h3>${data.document_count}</h3>
+                        <p>Document Chunks</p>
+                    </div>
+                    <div class="status-card">
+                        <h3>${data.uploaded_files.length}</h3>
+                        <p>Uploaded Files</p>
+                    </div>
+                    <div class="status-card">
+                        <h3>${data.vector_store_initialized ? '✅' : '❌'}</h3>
+                        <p>Vector Store</p>
+                    </div>
+                    <div class="status-card">
+                        <h3>${data.firecrawl_enabled ? '✅' : '❌'}</h3>
+                        <p>Firecrawl</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading status:', error);
+            }
+        }
+
+        async function loadUploadedFiles() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                const filesDiv = document.getElementById('uploadedFiles');
+                filesDiv.innerHTML = '';
+
+                if (data.uploaded_files.length === 0) {
+                    filesDiv.innerHTML = '<p style="color: #666;">No files uploaded yet</p>';
+                } else {
+                    data.uploaded_files.forEach(file => {
+                        const fileDiv = document.createElement('div');
+                        fileDiv.className = 'file-item';
+                        fileDiv.innerHTML = `
+                            <span>📄 ${file.filename}</span>
+                            <span style="color: #666;">${file.size}</span>
+                        `;
+                        filesDiv.appendChild(fileDiv);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading files:', error);
+            }
+        }
+
+        async function rebuildVectorStore() {
+            if (!confirm('Are you sure you want to rebuild the vector store? This may take a few moments.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/rebuild', {method: 'POST'});
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert(data.message);
+                    loadStatus();
+                } else {
+                    alert('Error: ' + data.detail);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Load status on page load
+        window.onload = () => {
+            loadStatus();
+        };
+    </script>
+</body>
+</html>
