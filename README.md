@@ -31,14 +31,18 @@ pip install -r requirements.txt
 ```
 
 3. Run the application:
+
+**Web Interface (Recommended):**
 ```bash
 python app.py
 ```
+Then open your browser at: `http://localhost:8000`
 
-4. Open your browser and navigate to:
+**Command Line Interface:**
+```bash
+python main.py
 ```
-http://localhost:8000
-```
+Interactive CLI mode for quick queries
 
 ## Usage
 
@@ -67,6 +71,7 @@ Based on the included sample documents:
 ```
 enterprise_rag_project/
 ├── app.py                 # FastAPI web application
+├── main.py                # CLI version for terminal usage
 ├── rag_engine.py          # RAG logic and document processing
 ├── requirements.txt       # Python dependencies
 ├── .env.example          # Environment variables template
